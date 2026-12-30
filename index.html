@@ -70,6 +70,7 @@ const COURSES={"Fruits frais bio (250 g/jour min.)":["Kiwis","Ananas","Clémenti
 "Féculents":["Riz basmati ½ complet","Patates douces","Pommes de terre","Tagliatelles de riz","Pâtes de sarrasin","Farines de châtaigne et de riz","Craquottes sarrasin","Quinoa / millet"],
 "Épicerie":["Huile d'olive bio (pression à froid)","Vinaigre de cidre non pasteurisé","Sel Herbamare","Curcuma, curry, gingembre","Origan, cumin, gomasio","Infusion d'ortie ou de thym","Yaourt coco / amande / soja bio","Purée de pomme sans sucre ajouté","Cannelle","Lait d'amande ou noisette","Amandes, noisettes","Baies de goji (facultatif)","Flan végétal bio","Crème coco / amande / soja","Tartinable au tofu (Sojami)","Matcha","Eau peu minéralisée"]};
 
+const VERSION="1.1.0";
 const KEY="monAssiette.v1";
 let S={days:{},courses:{}};
 try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
@@ -131,7 +132,7 @@ function guide(){
  +sec("Desserts",["Facultatifs, mieux sans","Yaourt végétal bio (coco, amande, soja), sans amidon modifié","Purée de pomme (pas compote), 2 à 3 fois par semaine, tiédie avec cannelle","Flan végétal : refuser si le sucre est le 1er ingrédient ; lait d'amande ou de noisette"])
  +sec("Cuisson et organisation",["Vapeur douce","Le soir, cuire double pour le lendemain midi","Courses une fois par semaine, en magasin bio (ou La Fourche)","4 sachets de légumes surgelés bio par semaine ; pas de conserves","Poisson surgelé : pêche sauvage, label MSC","Toutes les 2 semaines : une dizaine de boîtes de sardines / maquereaux"])
  +sec("Au restaurant",["Plutôt un restaurant de poisson","Pas de pain ; sauces à part ou sans","Poisson frais (daurade, loup) ou viande","Autres options : fruits de mer, antipasti de légumes","Desserts : difficile, même sans gluten il peut y avoir du lait","Remplacer pâtes et purée par des légumes, sinon du riz","Apéritif : eau pétillante citron, jus d'ananas ou de fraise","1 verre de vin rouge par semaine maximum ; rosé entre-deux","Pas d'alcool fort ni de vin blanc"])
- +`</section><p class="note">Ces repères reprennent un plan personnel et ne remplacent pas un avis médical.</p><p class="note">Le suivi est enregistré sur ce téléphone uniquement.</p>`;
+ +`</section><p class="note">Ces repères reprennent un plan personnel et ne remplacent pas un avis médical.</p><p class="note">Le suivi est enregistré sur ce téléphone uniquement.</p><p class="note">Version ${VERSION}</p>`;
 }
 
 const VIEWS={jour:["✅","Jour",jour],semaine:["📊","Semaine",semaine],courses:["🛒","Courses",courses],guide:["📖","Repères",guide]};
