@@ -57,11 +57,12 @@ nav button[aria-current=page]{color:var(--acc);font-weight:700}
 <nav id="nav"></nav>
 <script>
 const LEGUMES=["Brocoli","Épinards","Courgettes","Haricots verts","Choux de Bruxelles","Chou kale","Blettes","Asperges vertes"];
+const CRUDITES=["Salade","Mâche","Carottes râpées","Betterave cuite","Olives vertes"];
 const FEC=["Riz basmati ½ complet","Patate douce","Pomme de terre","Tagliatelles de riz","Sarrasin"];
 const PDJ=[["oeufs","Œufs"],["miam","Miam ô fruits"],["pancakes","Pancakes"]];
 const PROT=[["gras","Sardines / maquereaux / hareng"],["blanc","Poisson blanc"],["crevettes","Crevettes"],["oeufs","Œufs (coque ou plat)"],["legumineuses","Lentilles / pois chiches"]];
 const PROTS=[["tofu","Tofu"],["tempeh","Tempeh"],["legumineuses","Lentilles / pois chiches"]];
-const DESSERTS=[["yaourt","Yaourt végétal"],["puree","Purée de pomme"],["flan","Flan végétal"]];
+const DESSERTS=[["yaourt","Yaourt végétal bio"],["puree","Purée de pomme"],["flan","Flan végétal"]];
 const PDJ_TIP={oeufs:"2 à 3 œufs bio ou une omelette + 2-3 craquottes sarrasin. Éviter le pain. Pas de fruits avec.",miam:"Suivre la recette à la lettre, avec assez de fruits frais (pas de surgelés).",pancakes:"Farine de châtaigne et de riz."};
 const COURSES={"Fruits frais bio (250 g/jour min.)":["Kiwis","Ananas","Clémentines","Mangue","Grenade","Figues","Raisin","Bananes fermes","Myrtilles","Fraises / framboises (en saison)","Citrons"],
 "Légumes bio":["Brocoli","Épinards","Courgettes","Haricots verts","Choux / kale / blettes","Asperges vertes","Carottes","Poivrons rouges","Salade ou mâche","Betterave cuite","Olives vertes","Ail","Oignons","4 sachets de légumes surgelés"],
@@ -82,8 +83,11 @@ const day=()=>S.days[iso(date)]||{};
 const press=v=>`aria-pressed="${!!v}"`;
 const check=(k,label)=>`<button class="check" data-t="${k}" ${press(day()[k])}><span class="box">${day()[k]?"✓":""}</span><span>${label}</span></button>`;
 const chips=(k,list)=>`<div class="chips">${list.map(o=>{const[v,l]=Array.isArray(o)?o:[o,o];return`<button class="chip" data-k="${k}" data-v="${v}" ${press(day()[k]===v)}>${l}</button>`}).join("")}</div>`;
+const arr=v=>[].concat(v||[]);
+const multi=(k,list)=>`<div class="chips">${list.map(x=>`<button class="chip" data-m="${k}" data-v="${x}" ${press(arr(day()[k]).includes(x))}>${x}</button>`).join("")}</div>`;
+const dessert=k=>`<div class="lbl">Dessert (facultatif, mieux sans)</div>${chips(k,DESSERTS)}<p class="tip" style="margin-top:8px">Jamais de fruits crus en fin de repas.</p>`;
 const card=(t,tip,body)=>`<section class="card"><h2>${t}</h2>${tip?`<p class="tip">${tip}</p>`:""}${body}</section>`;
-function yesterday(a,b){const y=S.days[iso(add(date,-1))]||{};const v=[...new Set([y[a],y[b]].filter(Boolean))];return v.length?`<p class="tip">La veille : ${v.join(", ")}. On varie.</p>`:""}
+function yesterday(a,b){const y=S.days[iso(add(date,-1))]||{};const v=[...new Set([y[a],y[b]].flat().filter(Boolean))];return v.length?`<p class="tip">La veille : ${v.join(", ")}. On varie.</p>`:""}
 const STEPS=["infusion","pdj","midiCrudite","midiLeg","midiProt","midiFec","fruits","crudite","soirLeg","soirFec","soirProt"];
 
 function jour(){
@@ -93,10 +97,10 @@ function jour(){
  <button class="nav" data-go="1" aria-label="Jour suivant" ${isToday?"disabled":""}>›</button></div>
  <div class="bar"><i style="width:${n/STEPS.length*100}%"></i></div>`
  +card("🌅 Matin","Pas de café.",check("infusion","Infusion chaude (ortie ou thym), sans sucre")+`<p class="tip">2 c. à s. par tasse, couvrir, infuser 4 à 5 min.</p>`+`<div class="lbl">Petit-déjeuner</div>${chips("pdj",PDJ)}${d.pdj?`<p class="tip" style="margin-top:8px">${PDJ_TIP[d.pdj]}</p>`:""}${d.pdj==="oeufs"?`<div class="lbl">Accompagnement (facultatif)</div>${check("pdjLegumes","Un peu de légumes verts")}${check("pdjAvocat","Un demi-avocat")}`:""}`)
- +card("☀️ Midi","½ légumes verts · ¼ protéine · ¼ féculent",check("midiCrudite","Crudité + 3 c. à s. d'huile d'olive")+check("midiLeg","Légumes verts + 2 c. à s. d'huile d'olive")+`<div class="lbl">Quel légume ?</div>${yesterday("midiLegume","soirLegume")}${chips("midiLegume",LEGUMES)}<div class="lbl">En plus des verts (facultatif)</div>${check("midiCarottes","Carottes (vapeur)")}${check("midiPoivrons","Poivrons rouges")}<p class="tip">Ils ne remplacent pas les légumes verts. Sel Herbamare, oignon, ail, épices. Pas de crème fraîche.</p><div class="lbl">Protéine</div>${chips("midiProt",PROT)}<div class="lbl">Féculent</div>${yesterday("midiFec","soirFec")}${chips("midiFec",FEC)}`)
+ +card("☀️ Midi","½ légumes verts · ¼ protéine · ¼ féculent",check("midiCrudite","Crudités + 3 c. à s. d'huile d'olive")+`<div class="lbl">Quelles crudités ?</div>${multi("midiCruditeChoix",CRUDITES)}`+check("midiLeg","Légumes verts + 2 c. à s. d'huile d'olive")+`<div class="lbl">Quels légumes ? (plusieurs possibles)</div>${yesterday("midiLegume","soirLegume")}${multi("midiLegume",LEGUMES)}<div class="lbl">En plus des verts (facultatif)</div>${check("midiCarottes","Carottes (vapeur)")}${check("midiPoivrons","Poivrons rouges")}<p class="tip">Ils ne remplacent pas les légumes verts. Sel Herbamare, oignon, ail, épices. Pas de crème fraîche.</p><div class="lbl">Protéine</div>${chips("midiProt",PROT)}<div class="lbl">Féculent</div>${yesterday("midiFec","soirFec")}${chips("midiFec",FEC)}${dessert("midiDessert")}`)
  +card("🍎 Goûter","4 h après le déjeuner. Fruits seuls, frais, bio.",check("fruits","Au moins 250 g de fruits frais sur la journée"))
- +card("🌙 Soir","Léger, vers 19 h, avant 20 h.",check("crudite","Petite crudité d'abord (1 tasse à café)")+`<p class="tip">Salade ou mâche, avec olives vertes, betterave ou carottes râpées. 3 c. à s. d'huile d'olive + 1 c. à café de vinaigre de cidre, ou citron.</p>`+check("soirLeg","Légumes verts et/ou colorés cuits (40 %)")+`<p class="tip">2 c. à s. d'huile d'olive + Herbamare. Une gousse d'ail 1 jour sur 2.</p>`+`<div class="lbl">Quel légume ?</div>${chips("soirLegume",LEGUMES)}<div class="lbl">Féculent doux (⅓)</div>${chips("soirFec",FEC)}<div class="lbl">Protéine végétale</div>${chips("soirProt",PROTS)}`)
- +card("➕ En plus","",check("eau","Eau / infusions, en dehors des repas")+check("vin","Un verre de vin rouge")+`<div class="lbl">Dessert (facultatif, mieux sans)</div>${chips("dessert",DESSERTS)}<p class="tip" style="margin-top:8px">Jamais de fruits crus en fin de repas.</p>`);
+ +card("🌙 Soir","Léger, vers 19 h, avant 20 h.",check("crudite","Petite crudité d'abord (1 tasse à café)")+`<div class="lbl">Quelles crudités ?</div>${multi("soirCruditeChoix",CRUDITES)}<p class="tip" style="margin-top:8px">3 c. à s. d'huile d'olive + 1 c. à café de vinaigre de cidre, ou citron.</p>`+check("soirLeg","Légumes verts et/ou colorés cuits (40 %)")+`<p class="tip">2 c. à s. d'huile d'olive + Herbamare. Une gousse d'ail 1 jour sur 2.</p>`+`<div class="lbl">Quels légumes ? (plusieurs possibles)</div>${multi("soirLegume",LEGUMES)}<div class="lbl">Féculent doux (⅓)</div>${chips("soirFec",FEC)}<div class="lbl">Protéine végétale</div>${chips("soirProt",PROTS)}${dessert("soirDessert")}`)
+ +card("➕ En plus","",check("eau","Eau / infusions, en dehors des repas")+check("vin","Un verre de vin rouge"));
 }
 
 function semaine(){
@@ -104,11 +108,11 @@ function semaine(){
  const c=f=>w.reduce((s,d)=>s+f(d),0);
  const row=(label,n,min,max)=>{const over=n>max,ok=!over&&n>=min&&n>0;return`<div class="row"><span>${label}</span><b class="${over?"over":ok?"ok":""}">${n} / ${min===0?"max "+max:min===max?max:min+"-"+max}${over?" ⚠":ok?" ✓":""}</b></div><div class="gauge"><i class="${over?"over":""}" style="width:${Math.min(100,n/max*100)}%"></i></div>`};
  const fmt=d=>d.toLocaleDateString("fr-FR",{day:"numeric",month:"short"});
- const leg=new Set(w.flatMap(d=>[d.midiLegume,d.soirLegume]).filter(Boolean));
+ const leg=new Set(w.flatMap(d=>[d.midiLegume,d.soirLegume].flat()).filter(Boolean));
  return `<div class="head"><button class="nav" data-go="-7" aria-label="Semaine précédente">‹</button><div><h1>Semaine</h1><div class="tip">${fmt(mon)} – ${fmt(add(mon,6))}</div></div><button class="nav" data-go="7" aria-label="Semaine suivante" ${add(mon,7)>today()?"disabled":""}>›</button></div>`
  +card("Petits-déjeuners","",row("Œufs",c(d=>+(d.pdj==="oeufs")),3,3)+row("Miam ô fruits",c(d=>+(d.pdj==="miam")),3,3)+row("Pancakes",c(d=>+(d.pdj==="pancakes")),1,1))
  +card("Protéines","",row("Sardines / maquereaux / hareng",c(d=>+(d.midiProt==="gras")),2,3)+row("Poisson blanc",c(d=>+(d.midiProt==="blanc")),2,2)+row("Crevettes",c(d=>+(d.midiProt==="crevettes")),1,1)+row("Lentilles / pois chiches",c(d=>+(d.midiProt==="legumineuses")+ +(d.soirProt==="legumineuses")),0,1))
- +card("Plaisirs","",row("Purée de pomme (facultatif)",c(d=>+(d.dessert==="puree")),0,3)+row("Vin rouge",c(d=>+!!d.vin),0,1))
+ +card("Plaisirs","",row("Purée de pomme (facultatif)",c(d=>+(d.midiDessert==="puree")+ +(d.soirDessert==="puree")),0,3)+row("Vin rouge",c(d=>+!!d.vin),0,1))
  +card("Variété","",`<p>${leg.size?leg.size+" légume(s) vert(s) différent(s) : "+[...leg].join(", "):"Aucun légume noté pour l'instant."}</p>`);
 }
 
@@ -141,6 +145,7 @@ document.addEventListener("click",e=>{
  if(x.tab){tab=x.tab;date=today();render();scrollTo(0,0);return}
  if(x.go){date=add(date,+x.go);if(date>today())date=today()}
  else if(x.t)set(x.t,!day()[x.t]);
+ else if(x.m){const l=arr(day()[x.m]),n=l.includes(x.v)?l.filter(v=>v!==x.v):[...l,x.v];set(x.m,n.length?n:null)}
  else if(x.k)set(x.k,day()[x.k]===x.v?null:x.v);
  else if(x.c!==undefined){S.courses[x.c]=!S.courses[x.c];save()}
  else if("reset" in x){if(!confirm("Décocher toute la liste ?"))return;S.courses={};save()}
