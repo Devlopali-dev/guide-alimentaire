@@ -59,14 +59,15 @@ nav button[aria-current=page]{color:var(--acc);font-weight:700}
 const LEGUMES=["Brocoli","Épinards","Courgettes","Haricots verts","Choux de Bruxelles","Chou kale","Blettes","Asperges vertes"];
 const FEC=["Riz basmati ½ complet","Patate douce","Pomme de terre","Tagliatelles de riz","Sarrasin"];
 const PDJ=[["oeufs","Œufs"],["miam","Miam ô fruits"],["pancakes","Pancakes"]];
-const PROT=[["gras","Sardines / maquereaux"],["blanc","Poisson blanc"],["crevettes","Crevettes"],["oeufs","Œufs"],["legumineuses","Lentilles / pois chiches"]];
+const PROT=[["gras","Sardines / maquereaux / hareng"],["blanc","Poisson blanc"],["crevettes","Crevettes"],["oeufs","Œufs (coque ou plat)"],["legumineuses","Lentilles / pois chiches"]];
 const PROTS=[["tofu","Tofu"],["tempeh","Tempeh"],["legumineuses","Lentilles / pois chiches"]];
-const PDJ_TIP={oeufs:"2 à 3 œufs bio + 2-3 craquottes sarrasin. Éviter le pain. Pas de fruits avec.",miam:"Suivre la recette à la lettre, fruits frais uniquement.",pancakes:"Farine de châtaigne et de riz."};
-const COURSES={"Fruits frais bio (250 g/jour min.)":["Kiwis","Ananas","Clémentines","Mangue","Grenade","Figues","Raisin","Bananes fermes","Citrons"],
-"Légumes bio":["Brocoli","Épinards","Courgettes","Haricots verts","Choux / kale / blettes","Carottes","Poivrons rouges","Salade ou mâche","Betterave cuite","Ail","Oignons","4 sachets de légumes surgelés"],
-"Protéines":["Sardines / maquereaux au naturel","Poisson blanc (MSC)","Crevettes bio","Œufs bio","Tofu / tempeh","Lentilles ou pois chiches en bocal"],
-"Féculents":["Riz basmati ½ complet","Patates douces","Pommes de terre","Tagliatelles de riz","Pâtes de sarrasin","Farines de châtaigne et de riz","Craquottes sarrasin"],
-"Épicerie":["Huile d'olive bio (pression à froid)","Vinaigre de cidre non pasteurisé","Sel Herbamare","Curcuma, curry, gingembre","Infusion d'ortie ou de thym","Yaourt coco / amande / soja bio","Purée de pomme sans sucre ajouté","Cannelle","Lait d'amande ou noisette","Amandes, noisettes"]};
+const DESSERTS=[["yaourt","Yaourt végétal"],["puree","Purée de pomme"],["flan","Flan végétal"]];
+const PDJ_TIP={oeufs:"2 à 3 œufs bio ou une omelette + 2-3 craquottes sarrasin. Éviter le pain. Pas de fruits avec.",miam:"Suivre la recette à la lettre, avec assez de fruits frais (pas de surgelés).",pancakes:"Farine de châtaigne et de riz."};
+const COURSES={"Fruits frais bio (250 g/jour min.)":["Kiwis","Ananas","Clémentines","Mangue","Grenade","Figues","Raisin","Bananes fermes","Myrtilles","Fraises / framboises (en saison)","Citrons"],
+"Légumes bio":["Brocoli","Épinards","Courgettes","Haricots verts","Choux / kale / blettes","Asperges vertes","Carottes","Poivrons rouges","Salade ou mâche","Betterave cuite","Olives vertes","Ail","Oignons","4 sachets de légumes surgelés"],
+"Protéines":["Sardines / maquereaux au naturel","Hareng","Poisson blanc (MSC)","Crevettes bio","Œufs bio","Tofu / tempeh","Lentilles ou pois chiches en bocal"],
+"Féculents":["Riz basmati ½ complet","Patates douces","Pommes de terre","Tagliatelles de riz","Pâtes de sarrasin","Farines de châtaigne et de riz","Craquottes sarrasin","Quinoa / millet"],
+"Épicerie":["Huile d'olive bio (pression à froid)","Vinaigre de cidre non pasteurisé","Sel Herbamare","Curcuma, curry, gingembre","Origan, cumin, gomasio","Infusion d'ortie ou de thym","Yaourt coco / amande / soja bio","Purée de pomme sans sucre ajouté","Cannelle","Lait d'amande ou noisette","Amandes, noisettes","Baies de goji (facultatif)","Flan végétal bio","Crème coco / amande / soja","Tartinable au tofu (Sojami)","Matcha","Eau peu minéralisée"]};
 
 const KEY="monAssiette.v1";
 let S={days:{},courses:{}};
@@ -83,19 +84,19 @@ const check=(k,label)=>`<button class="check" data-t="${k}" ${press(day()[k])}><
 const chips=(k,list)=>`<div class="chips">${list.map(o=>{const[v,l]=Array.isArray(o)?o:[o,o];return`<button class="chip" data-k="${k}" data-v="${v}" ${press(day()[k]===v)}>${l}</button>`}).join("")}</div>`;
 const card=(t,tip,body)=>`<section class="card"><h2>${t}</h2>${tip?`<p class="tip">${tip}</p>`:""}${body}</section>`;
 function yesterday(a,b){const y=S.days[iso(add(date,-1))]||{};const v=[...new Set([y[a],y[b]].filter(Boolean))];return v.length?`<p class="tip">La veille : ${v.join(", ")}. On varie.</p>`:""}
-const STEPS=["infusion","pdj","midiLeg","midiProt","midiFec","fruits","crudite","soirLeg","soirFec","soirProt"];
+const STEPS=["infusion","pdj","midiCrudite","midiLeg","midiProt","midiFec","fruits","crudite","soirLeg","soirFec","soirProt"];
 
 function jour(){
  const d=day(),n=STEPS.filter(k=>d[k]).length,isToday=iso(date)===iso(today());
  return `<div class="head"><button class="nav" data-go="-1" aria-label="Jour précédent">‹</button>
  <div><h1>${isToday?"Aujourd'hui":date.toLocaleDateString("fr-FR",{weekday:"long"})}</h1><div class="tip">${date.toLocaleDateString("fr-FR",{day:"numeric",month:"long"})} · ${n}/${STEPS.length}</div></div>
  <button class="nav" data-go="1" aria-label="Jour suivant" ${isToday?"disabled":""}>›</button></div>
- <div class="bar"><i style="width:${n*10}%"></i></div>`
- +card("🌅 Matin","Pas de café.",check("infusion","Infusion chaude (ortie ou thym), sans sucre")+`<div class="lbl">Petit-déjeuner</div>${chips("pdj",PDJ)}${d.pdj?`<p class="tip" style="margin-top:8px">${PDJ_TIP[d.pdj]}</p>`:""}${d.pdj==="oeufs"?`<div class="lbl">Accompagnement (facultatif)</div>${check("pdjLegumes","Un peu de légumes verts")}${check("pdjAvocat","Un demi-avocat")}`:""}`)
- +card("☀️ Midi","½ légumes verts · ¼ protéine · ¼ féculent",check("midiLeg","Légumes verts + 2 c. à s. d'huile d'olive")+`<div class="lbl">Quel légume ?</div>${yesterday("midiLegume","soirLegume")}${chips("midiLegume",LEGUMES)}<div class="lbl">Protéine</div>${chips("midiProt",PROT)}<div class="lbl">Féculent</div>${yesterday("midiFec","soirFec")}${chips("midiFec",FEC)}`)
+ <div class="bar"><i style="width:${n/STEPS.length*100}%"></i></div>`
+ +card("🌅 Matin","Pas de café.",check("infusion","Infusion chaude (ortie ou thym), sans sucre")+`<p class="tip">2 c. à s. par tasse, couvrir, infuser 4 à 5 min.</p>`+`<div class="lbl">Petit-déjeuner</div>${chips("pdj",PDJ)}${d.pdj?`<p class="tip" style="margin-top:8px">${PDJ_TIP[d.pdj]}</p>`:""}${d.pdj==="oeufs"?`<div class="lbl">Accompagnement (facultatif)</div>${check("pdjLegumes","Un peu de légumes verts")}${check("pdjAvocat","Un demi-avocat")}`:""}`)
+ +card("☀️ Midi","½ légumes verts · ¼ protéine · ¼ féculent",check("midiCrudite","Crudité + 3 c. à s. d'huile d'olive")+check("midiLeg","Légumes verts + 2 c. à s. d'huile d'olive")+`<div class="lbl">Quel légume ?</div>${yesterday("midiLegume","soirLegume")}${chips("midiLegume",LEGUMES)}<div class="lbl">En plus des verts (facultatif)</div>${check("midiCarottes","Carottes (vapeur)")}${check("midiPoivrons","Poivrons rouges")}<p class="tip">Ils ne remplacent pas les légumes verts. Sel Herbamare, oignon, ail, épices. Pas de crème fraîche.</p><div class="lbl">Protéine</div>${chips("midiProt",PROT)}<div class="lbl">Féculent</div>${yesterday("midiFec","soirFec")}${chips("midiFec",FEC)}`)
  +card("🍎 Goûter","4 h après le déjeuner. Fruits seuls, frais, bio.",check("fruits","Au moins 250 g de fruits frais sur la journée"))
- +card("🌙 Soir","Léger, vers 19 h, avant 20 h.",check("crudite","Petite crudité d'abord : 3 c. à s. d'huile + vinaigre de cidre ou citron")+check("soirLeg","Légumes cuits (40 % de l'assiette)")+`<div class="lbl">Quel légume ?</div>${chips("soirLegume",LEGUMES)}<div class="lbl">Féculent doux (⅓)</div>${chips("soirFec",FEC)}<div class="lbl">Protéine végétale</div>${chips("soirProt",PROTS)}`)
- +card("➕ En plus","",check("eau","Eau / infusions, en dehors des repas")+check("puree","Dessert : purée de pomme + cannelle (facultatif)")+check("vin","Un verre de vin rouge"));
+ +card("🌙 Soir","Léger, vers 19 h, avant 20 h.",check("crudite","Petite crudité d'abord (1 tasse à café)")+`<p class="tip">Salade ou mâche, avec olives vertes, betterave ou carottes râpées. 3 c. à s. d'huile d'olive + 1 c. à café de vinaigre de cidre, ou citron.</p>`+check("soirLeg","Légumes verts et/ou colorés cuits (40 %)")+`<p class="tip">2 c. à s. d'huile d'olive + Herbamare. Une gousse d'ail 1 jour sur 2.</p>`+`<div class="lbl">Quel légume ?</div>${chips("soirLegume",LEGUMES)}<div class="lbl">Féculent doux (⅓)</div>${chips("soirFec",FEC)}<div class="lbl">Protéine végétale</div>${chips("soirProt",PROTS)}`)
+ +card("➕ En plus","",check("eau","Eau / infusions, en dehors des repas")+check("vin","Un verre de vin rouge")+`<div class="lbl">Dessert (facultatif, mieux sans)</div>${chips("dessert",DESSERTS)}<p class="tip" style="margin-top:8px">Jamais de fruits crus en fin de repas.</p>`);
 }
 
 function semaine(){
@@ -106,8 +107,8 @@ function semaine(){
  const leg=new Set(w.flatMap(d=>[d.midiLegume,d.soirLegume]).filter(Boolean));
  return `<div class="head"><button class="nav" data-go="-7" aria-label="Semaine précédente">‹</button><div><h1>Semaine</h1><div class="tip">${fmt(mon)} – ${fmt(add(mon,6))}</div></div><button class="nav" data-go="7" aria-label="Semaine suivante" ${add(mon,7)>today()?"disabled":""}>›</button></div>`
  +card("Petits-déjeuners","",row("Œufs",c(d=>+(d.pdj==="oeufs")),3,3)+row("Miam ô fruits",c(d=>+(d.pdj==="miam")),3,3)+row("Pancakes",c(d=>+(d.pdj==="pancakes")),1,1))
- +card("Protéines","",row("Sardines / maquereaux",c(d=>+(d.midiProt==="gras")),2,3)+row("Poisson blanc",c(d=>+(d.midiProt==="blanc")),2,2)+row("Crevettes",c(d=>+(d.midiProt==="crevettes")),1,1)+row("Lentilles / pois chiches",c(d=>+(d.midiProt==="legumineuses")+ +(d.soirProt==="legumineuses")),0,1))
- +card("Plaisirs","",row("Purée de pomme (facultatif)",c(d=>+!!d.puree),0,3)+row("Vin rouge",c(d=>+!!d.vin),0,1))
+ +card("Protéines","",row("Sardines / maquereaux / hareng",c(d=>+(d.midiProt==="gras")),2,3)+row("Poisson blanc",c(d=>+(d.midiProt==="blanc")),2,2)+row("Crevettes",c(d=>+(d.midiProt==="crevettes")),1,1)+row("Lentilles / pois chiches",c(d=>+(d.midiProt==="legumineuses")+ +(d.soirProt==="legumineuses")),0,1))
+ +card("Plaisirs","",row("Purée de pomme (facultatif)",c(d=>+(d.dessert==="puree")),0,3)+row("Vin rouge",c(d=>+!!d.vin),0,1))
  +card("Variété","",`<p>${leg.size?leg.size+" légume(s) vert(s) différent(s) : "+[...leg].join(", "):"Aucun légume noté pour l'instant."}</p>`);
 }
 
@@ -119,9 +120,13 @@ const sec=(t,l)=>`<details><summary>${t}</summary><ul>${l.map(x=>`<li>${x}</li>`
 function guide(){
  return `<div class="head"><h1>Repères</h1></div><section class="card">`
  +sec("À éviter",["Café","Lait et produits laitiers animaux (même sans lactose), fromage, crème","Blé, seigle, orge, avoine, épeautre ; limiter le maïs","Saumon, thon, poisson ou viande crus","Fruits en fin de repas ou mélangés à d'autres aliments ; fruits surgelés","Chocolat en fin de repas, biscuits industriels"])
- +sec("Fruits",["30 min avant un repas ou 4 h après","Clémentine et raisin : à manger seuls, sans autres fruits","Faim après les fruits : attendre 30 min, puis 2 poignées d'amandes / noisettes"])
- +sec("Cuisson et organisation",["Vapeur douce","Le soir, cuire double pour le lendemain midi","Courses une fois par semaine","Toutes les 2 semaines : une dizaine de boîtes de sardines / maquereaux"])
- +sec("Au restaurant",["Plutôt un restaurant de poisson","Pas de pain ; sauces à part ou sans","Remplacer pâtes et purée par des légumes, sinon du riz","Apéritif : eau pétillante citron, jus d'ananas ou de fraise","Pas d'alcool fort ni de vin blanc"])
+ +sec("Fruits",["30 min avant un repas ou 4 h après","Clémentine et raisin : à manger seuls, sans autres fruits","Faim après les fruits : attendre 30 min, puis 2 poignées d'amandes / noisettes (goji possible)","Banane ferme, pas mûre","Si constipation ou selles molles : éviter pêche, prune, poire"])
+ +sec("Céréales et féculents",["Non : blé, seigle, orge, avoine, épeautre ; éviter le maïs","Oui : riz ½ complet et sa farine, patate douce, pomme de terre, sarrasin, châtaigne, souchet, quinoa, millet","Varier chaque jour ; sarrasin en moindre quantité"])
+ +sec("Protéines",["2 par jour : une animale (matin ou midi), tofu ou tempeh le soir","Poisson gras : 2 à 3 fois par semaine (le plan dit aussi 3 fois impérativement)","Lentilles / pois chiches : 1 fois par semaine max, plutôt en bocal","Faim 2 h après le déjeuner : revoir la portion de protéines et le petit-déjeuner"])
+ +sec("Hydratation",["Eau ou infusions uniquement, en dehors des repas","Eau à moins de 200 mg/L de résidu sec (ex. Rosée de la Reine, Montcalm)","Quelques gouttes de citron dans la bouteille","Matcha, infusions de thym ou d'ortie possibles"])
+ +sec("Desserts",["Facultatifs, mieux sans","Yaourt végétal bio (coco, amande, soja), sans amidon modifié","Purée de pomme (pas compote), 2 à 3 fois par semaine, tiédie avec cannelle","Flan végétal : refuser si le sucre est le 1er ingrédient ; lait d'amande ou de noisette"])
+ +sec("Cuisson et organisation",["Vapeur douce","Le soir, cuire double pour le lendemain midi","Courses une fois par semaine, en magasin bio (ou La Fourche)","4 sachets de légumes surgelés bio par semaine ; pas de conserves","Poisson surgelé : pêche sauvage, label MSC","Toutes les 2 semaines : une dizaine de boîtes de sardines / maquereaux"])
+ +sec("Au restaurant",["Plutôt un restaurant de poisson","Pas de pain ; sauces à part ou sans","Poisson frais (daurade, loup) ou viande","Autres options : fruits de mer, antipasti de légumes","Desserts : difficile, même sans gluten il peut y avoir du lait","Remplacer pâtes et purée par des légumes, sinon du riz","Apéritif : eau pétillante citron, jus d'ananas ou de fraise","1 verre de vin rouge par semaine maximum ; rosé entre-deux","Pas d'alcool fort ni de vin blanc"])
  +`</section><p class="note">Ces repères reprennent un plan personnel et ne remplacent pas un avis médical.</p><p class="note">Le suivi est enregistré sur ce téléphone uniquement.</p>`;
 }
 
