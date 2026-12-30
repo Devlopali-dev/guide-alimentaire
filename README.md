@@ -2,7 +2,7 @@
 
 Application web mobile de suivi alimentaire quotidien et hebdomadaire. Elle fonctionne comme une application installable (PWA), sans compte, sans serveur et sans dépendance externe.
 
-![Version](https://img.shields.io/badge/version-1.1.0-2f6b45)
+![Version](https://img.shields.io/badge/version-1.1.1-2f6b45)
 ![Licence](https://img.shields.io/badge/licence-GPL%20v3-blue)
 ![Stack](https://img.shields.io/badge/stack-HTML%20%2F%20CSS%20%2F%20JS-lightgrey)
 
