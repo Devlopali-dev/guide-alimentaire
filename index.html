@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#2f6b45">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mon assiette">
+<title>Mon assiette</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<style>
+:root{--bg:#f5f6f1;--card:#fff;--txt:#1d261f;--mut:#667268;--line:#e2e6de;--acc:#2f6b45;--soft:#e4efe6;--warn:#a85a12}
+@media (prefers-color-scheme:dark){:root{--bg:#121613;--card:#1c221e;--txt:#e9eee9;--mut:#9aa69c;--line:#2d352f;--acc:#7cc595;--soft:#243529;--warn:#e9a45c}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:16px/1.45 system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--txt);padding:env(safe-area-inset-top) 0 calc(78px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent}
+main{max-width:520px;margin:auto;padding:14px}
+h1{font-size:1.35rem}
+h2{font-size:1.05rem;margin-bottom:2px}
+.head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;text-align:center}
+.nav{border:1px solid var(--line);background:var(--card);color:var(--txt);width:44px;height:44px;border-radius:12px;font-size:1.3rem}
+.nav:disabled{opacity:.3}
+.bar{height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin-bottom:14px}
+.bar i{display:block;height:100%;background:var(--acc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.tip{color:var(--mut);font-size:.86rem;margin-bottom:6px}
+.lbl{font-size:.9rem;font-weight:600;margin:12px 0 6px}
+.check{display:flex;gap:12px;align-items:center;width:100%;min-height:48px;background:none;border:0;border-top:1px solid var(--line);color:inherit;font:inherit;text-align:left;padding:8px 0}
+.box{flex:none;width:26px;height:26px;border-radius:8px;border:2px solid var(--mut);display:grid;place-items:center;font-weight:700;color:var(--card)}
+[aria-pressed=true] .box{background:var(--acc);border-color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:42px;padding:8px 14px;border-radius:22px;border:1px solid var(--line);background:none;color:inherit;font:inherit}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--card);font-weight:600}
+.row{display:flex;justify-content:space-between;gap:10px;padding:10px 0 4px;border-top:1px solid var(--line)}
+.row b{white-space:nowrap}
+.ok{color:var(--acc)}.over{color:var(--warn)}
+.gauge{height:5px;background:var(--line);border-radius:5px;margin-bottom:8px;overflow:hidden}
+.gauge i{display:block;height:100%;background:var(--acc)}
+.gauge i.over{background:var(--warn)}
+details{border-top:1px solid var(--line)}
+summary{min-height:46px;display:flex;align-items:center;font-weight:600}
+ul{padding:0 0 10px 20px}
+li{margin:4px 0}
+.note{font-size:.82rem;color:var(--mut);text-align:center;padding:4px 8px}
+.link{background:none;border:0;color:var(--mut);text-decoration:underline;font:inherit;font-size:.85rem;display:block;margin:12px auto;min-height:40px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;border:0;color:var(--mut);font:inherit;font-size:.78rem;padding:8px 0 10px}
+nav button span{display:block;font-size:1.3rem}
+nav button[aria-current=page]{color:var(--acc);font-weight:700}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav id="nav"></nav>
+<script>
+const LEGUMES=["Brocoli","Épinards","Courgettes","Haricots verts","Choux de Bruxelles","Chou kale","Blettes","Asperges vertes"];
+const FEC=["Riz basmati ½ complet","Patate douce","Pomme de terre","Tagliatelles de riz","Sarrasin"];
+const PDJ=[["oeufs","Œufs"],["miam","Miam ô fruits"],["pancakes","Pancakes"]];
+const PROT=[["gras","Sardines / maquereaux"],["blanc","Poisson blanc"],["crevettes","Crevettes"],["oeufs","Œufs"],["legumineuses","Lentilles / pois chiches"]];
+const PROTS=[["tofu","Tofu"],["tempeh","Tempeh"],["legumineuses","Lentilles / pois chiches"]];
+const PDJ_TIP={oeufs:"2 à 3 œufs bio + 2-3 craquottes sarrasin. ½ avocat ou légumes verts possibles. Pas de fruits.",miam:"Suivre la recette à la lettre, fruits frais uniquement.",pancakes:"Farine de châtaigne et de riz."};
+const COURSES={"Fruits frais bio (250 g/jour min.)":["Kiwis","Ananas","Clémentines","Mangue","Grenade","Figues","Raisin","Bananes fermes","Citrons"],
+"Légumes bio":["Brocoli","Épinards","Courgettes","Haricots verts","Choux / kale / blettes","Carottes","Poivrons rouges","Salade ou mâche","Betterave cuite","Ail","Oignons","4 sachets de légumes surgelés"],
+"Protéines":["Sardines / maquereaux au naturel","Poisson blanc (MSC)","Crevettes bio","Œufs bio","Tofu / tempeh","Lentilles ou pois chiches en bocal"],
+"Féculents":["Riz basmati ½ complet","Patates douces","Pommes de terre","Tagliatelles de riz","Pâtes de sarrasin","Farines de châtaigne et de riz","Craquottes sarrasin"],
+"Épicerie":["Huile d'olive bio (pression à froid)","Vinaigre de cidre non pasteurisé","Sel Herbamare","Curcuma, curry, gingembre","Infusion d'ortie ou de thym","Yaourt coco / amande / soja bio","Purée de pomme sans sucre ajouté","Cannelle","Lait d'amande ou noisette","Amandes, noisettes"]};
+
+const KEY="monAssiette.v1";
+let S={days:{},courses:{}};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n,12);
+const today=()=>add(new Date(),0);
+let tab="jour",date=today(),lastSeen=iso(date);
+const day=()=>S.days[iso(date)]||{};
+
+const press=v=>`aria-pressed="${!!v}"`;
+const check=(k,label)=>`<button class="check" data-t="${k}" ${press(day()[k])}><span class="box">${day()[k]?"✓":""}</span><span>${label}</span></button>`;
+const chips=(k,list)=>`<div class="chips">${list.map(o=>{const[v,l]=Array.isArray(o)?o:[o,o];return`<button class="chip" data-k="${k}" data-v="${v}" ${press(day()[k]===v)}>${l}</button>`}).join("")}</div>`;
+const card=(t,tip,body)=>`<section class="card"><h2>${t}</h2>${tip?`<p class="tip">${tip}</p>`:""}${body}</section>`;
+function yesterday(a,b){const y=S.days[iso(add(date,-1))]||{};const v=[...new Set([y[a],y[b]].filter(Boolean))];return v.length?`<p class="tip">La veille : ${v.join(", ")}. On varie.</p>`:""}
+const STEPS=["infusion","pdj","midiLeg","midiProt","midiFec","fruits","crudite","soirLeg","soirFec","soirProt"];
+
+function jour(){
+ const d=day(),n=STEPS.filter(k=>d[k]).length,isToday=iso(date)===iso(today());
+ return `<div class="head"><button class="nav" data-go="-1" aria-label="Jour précédent">‹</button>
+ <div><h1>${isToday?"Aujourd'hui":date.toLocaleDateString("fr-FR",{weekday:"long"})}</h1><div class="tip">${date.toLocaleDateString("fr-FR",{day:"numeric",month:"long"})} · ${n}/${STEPS.length}</div></div>
+ <button class="nav" data-go="1" aria-label="Jour suivant" ${isToday?"disabled":""}>›</button></div>
+ <div class="bar"><i style="width:${n*10}%"></i></div>`
+ +card("🌅 Matin","Pas de café.",check("infusion","Infusion chaude (ortie ou thym), sans sucre")+`<div class="lbl">Petit-déjeuner</div>${chips("pdj",PDJ)}${d.pdj?`<p class="tip" style="margin-top:8px">${PDJ_TIP[d.pdj]}</p>`:""}`)
+ +card("☀️ Midi","½ légumes verts · ¼ protéine · ¼ féculent",check("midiLeg","Légumes verts + 2 c. à s. d'huile d'olive")+`<div class="lbl">Quel légume ?</div>${yesterday("midiLegume","soirLegume")}${chips("midiLegume",LEGUMES)}<div class="lbl">Protéine</div>${chips("midiProt",PROT)}<div class="lbl">Féculent</div>${yesterday("midiFec","soirFec")}${chips("midiFec",FEC)}`)
+ +card("🍎 Goûter","4 h après le déjeuner. Fruits seuls, frais, bio.",check("fruits","Au moins 250 g de fruits frais sur la journée"))
+ +card("🌙 Soir","Léger, vers 19 h, avant 20 h.",check("crudite","Petite crudité d'abord : 3 c. à s. d'huile + vinaigre de cidre ou citron")+check("soirLeg","Légumes cuits (40 % de l'assiette)")+`<div class="lbl">Quel légume ?</div>${chips("soirLegume",LEGUMES)}<div class="lbl">Féculent doux (⅓)</div>${chips("soirFec",FEC)}<div class="lbl">Protéine végétale</div>${chips("soirProt",PROTS)}`)
+ +card("➕ En plus","",check("eau","Eau / infusions, en dehors des repas")+check("puree","Dessert : purée de pomme + cannelle (facultatif)")+check("vin","Un verre de vin rouge"));
+}
+
+function semaine(){
+ const mon=add(date,-((date.getDay()+6)%7)),w=[...Array(7)].map((_,i)=>S.days[iso(add(mon,i))]||{});
+ const c=f=>w.reduce((s,d)=>s+f(d),0);
+ const row=(label,n,min,max)=>{const over=n>max,ok=!over&&n>=min&&n>0;return`<div class="row"><span>${label}</span><b class="${over?"over":ok?"ok":""}">${n} / ${min===0?"max "+max:min===max?max:min+"-"+max}${over?" ⚠":ok?" ✓":""}</b></div><div class="gauge"><i class="${over?"over":""}" style="width:${Math.min(100,n/max*100)}%"></i></div>`};
+ const fmt=d=>d.toLocaleDateString("fr-FR",{day:"numeric",month:"short"});
+ const leg=new Set(w.flatMap(d=>[d.midiLegume,d.soirLegume]).filter(Boolean));
+ return `<div class="head"><button class="nav" data-go="-7" aria-label="Semaine précédente">‹</button><div><h1>Semaine</h1><div class="tip">${fmt(mon)} – ${fmt(add(mon,6))}</div></div><button class="nav" data-go="7" aria-label="Semaine suivante" ${add(mon,7)>today()?"disabled":""}>›</button></div>`
+ +card("Petits-déjeuners","",row("Œufs",c(d=>+(d.pdj==="oeufs")),3,3)+row("Miam ô fruits",c(d=>+(d.pdj==="miam")),3,3)+row("Pancakes",c(d=>+(d.pdj==="pancakes")),1,1))
+ +card("Protéines","",row("Sardines / maquereaux",c(d=>+(d.midiProt==="gras")),2,3)+row("Poisson blanc",c(d=>+(d.midiProt==="blanc")),2,2)+row("Crevettes",c(d=>+(d.midiProt==="crevettes")),1,1)+row("Lentilles / pois chiches",c(d=>+(d.midiProt==="legumineuses")+ +(d.soirProt==="legumineuses")),0,1))
+ +card("Plaisirs","",row("Purée de pomme (facultatif)",c(d=>+!!d.puree),0,3)+row("Vin rouge",c(d=>+!!d.vin),0,1))
+ +card("Variété","",`<p>${leg.size?leg.size+" légume(s) vert(s) différent(s) : "+[...leg].join(", "):"Aucun légume noté pour l'instant."}</p>`);
+}
+
+function courses(){
+ return `<div class="head"><h1>Courses</h1></div>`+Object.entries(COURSES).map(([t,l])=>card(t,"",l.map(x=>`<button class="check" data-c="${x}" ${press(S.courses[x])}><span class="box">${S.courses[x]?"✓":""}</span><span>${x}</span></button>`).join(""))).join("")+`<button class="link" data-reset>Tout décocher</button>`;
+}
+
+const sec=(t,l)=>`<details><summary>${t}</summary><ul>${l.map(x=>`<li>${x}</li>`).join("")}</ul></details>`;
+function guide(){
+ return `<div class="head"><h1>Repères</h1></div><section class="card">`
+ +sec("À éviter",["Café","Lait et produits laitiers animaux (même sans lactose), fromage, crème","Blé, seigle, orge, avoine, épeautre ; limiter le maïs","Saumon, thon, poisson ou viande crus","Fruits en fin de repas ou mélangés à d'autres aliments ; fruits surgelés","Chocolat en fin de repas, biscuits industriels"])
+ +sec("Fruits",["30 min avant un repas ou 4 h après","Clémentine et raisin : à manger seuls, sans autres fruits","Faim après les fruits : attendre 30 min, puis 2 poignées d'amandes / noisettes"])
+ +sec("Cuisson et organisation",["Vapeur douce","Le soir, cuire double pour le lendemain midi","Courses une fois par semaine","Toutes les 2 semaines : une dizaine de boîtes de sardines / maquereaux"])
+ +sec("Au restaurant",["Plutôt un restaurant de poisson","Pas de pain ; sauces à part ou sans","Remplacer pâtes et purée par des légumes, sinon du riz","Apéritif : eau pétillante citron, jus d'ananas ou de fraise","Pas d'alcool fort ni de vin blanc"])
+ +`</section><p class="note">Ces repères reprennent un plan personnel et ne remplacent pas un avis médical.</p><p class="note">Le suivi est enregistré sur ce téléphone uniquement.</p>`;
+}
+
+const VIEWS={jour:["✅","Jour",jour],semaine:["📊","Semaine",semaine],courses:["🛒","Courses",courses],guide:["📖","Repères",guide]};
+function render(){
+ app.innerHTML=VIEWS[tab][2]();
+ nav.innerHTML=Object.entries(VIEWS).map(([k,[i,l]])=>`<button data-tab="${k}" ${k===tab?'aria-current="page"':""}><span>${i}</span>${l}</button>`).join("");
+}
+document.addEventListener("click",e=>{
+ const b=e.target.closest("button");if(!b)return;const x=b.dataset,k=iso(date);
+ const set=(f,v)=>{S.days[k]={...S.days[k],[f]:v};save()};
+ if(x.tab){tab=x.tab;date=today();render();scrollTo(0,0);return}
+ if(x.go){date=add(date,+x.go);if(date>today())date=today()}
+ else if(x.t)set(x.t,!day()[x.t]);
+ else if(x.k)set(x.k,day()[x.k]===x.v?null:x.v);
+ else if(x.c!==undefined){S.courses[x.c]=!S.courses[x.c];save()}
+ else if("reset" in x){if(!confirm("Décocher toute la liste ?"))return;S.courses={};save()}
+ render();
+});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&iso(today())!==lastSeen){date=today();lastSeen=iso(date);render()}});
+render();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
